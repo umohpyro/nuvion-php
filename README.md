@@ -1,15 +1,15 @@
 # Nuvion for PHP
 
-> **Status: in development, not published.** The collection calls below are built and unit tested. Every call below has also been run against the Nuvion sandbox (7 December 2026) except the Interac funding session (create and update), because Nuvion's Interac provider returned 503 that day. It is an **unofficial** project and is not endorsed by Nuvion.
+> **Status: 0.1.0, an early release.** The calls below are unit tested, and all of them except the Interac funding session (create and update) have been run against the Nuvion sandbox. It is an **unofficial** project and is not endorsed by Nuvion.
 
 PHP client for the Nuvion API. It covers the same API as the other Nuvion SDKs, with the conventions of PHP developers.
 
 ## Package
 
-- **Name:** `umohpyro/nuvion` on Packagist (free today)
+- **Name:** [`umohpyro/nuvion`](https://packagist.org/packages/umohpyro/nuvion) on Packagist
 - **Runtime:** PHP 8.1 or later, with only `json` and `hash` (and `openssl` for HTTPS, which every host that reaches the web has). No Composer dependencies, so it runs on shared hosting and can be bundled inside a WordPress plugin.
 - **HTTP:** the default transport uses PHP streams, so curl is not needed. To use your framework's client (WordPress's HTTP API, Guzzle, Symfony), pass `new Nuvion\Transport\Psr18Transport($psrClient, $requestFactory, $streamFactory)` as `transport` (this needs `psr/http-client` and `psr/http-factory`; turn redirects off in that client), or implement the one-method `Nuvion\Transport\Transport` interface.
-- **Install (once published):** `composer require umohpyro/nuvion`
+- **Install:** `composer require umohpyro/nuvion`
 
 ## Use
 
@@ -138,11 +138,13 @@ Also: the [corridor tester](https://corridors.umoh.name.ng), which runs each rai
 ## Plan
 
 - [x] Write the typed client core: auth, environments, errors, request IDs, pagination, retries for reads
-- [ ] First release endpoints, each checked against the sandbox
-- [ ] Webhook verification, with tests built from real signed events
-- [ ] README examples that run, and a changelog
-- [ ] Publish version 0.1.0
+- [x] The collection calls the WordPress plugin needs, checked against the sandbox (Interac still to run)
+- [x] Webhook verification, with a test vector computed independently
+- [x] A changelog
+- [x] Publish version 0.1.0
+- [ ] The rest of the first release endpoints, each checked against the sandbox
+- [ ] Webhook tests built from real signed events
 
 ## Disclaimer
 
-This is an independent project and not an official Nuvion product. Do not use it with production money until a release says it is ready. It is released under the [MIT licence](LICENSE).
+This is an independent project and not an official Nuvion product. Versions before 1.0 may change. Try it in the sandbox before you use it with production money. It is released under the [MIT licence](LICENSE).
