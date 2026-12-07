@@ -12,7 +12,7 @@ use Nuvion\Exception\NotFoundException;
 use Nuvion\Exception\PermissionException;
 use Nuvion\Exception\RateLimitException;
 use Nuvion\Exception\ServerException;
-use Nuvion\Exception\ValidationException;
+use Nuvion\Exception\InvalidRequestException;
 use Nuvion\Resource\AccountDetails;
 use Nuvion\Resource\Accounts;
 use Nuvion\Resource\FundingSessions;
@@ -207,7 +207,7 @@ final class Client
             $status === 403 => PermissionException::class,
             $status === 404 => NotFoundException::class,
             $status === 409 => DuplicateException::class,
-            $status === 400, $status === 422 => ValidationException::class,
+            $status === 400, $status === 422 => InvalidRequestException::class,
             $status === 429 => RateLimitException::class,
             $status >= 500 => ServerException::class,
             default => ApiException::class,

@@ -44,7 +44,7 @@ foreach ($nuvion->transfers->all(['type' => 'inflow']) as $inflow) {
 }
 ```
 
-Errors are `ApiException`, or one of its subclasses so each case can be caught on its own: `AuthenticationException` (401), `PermissionException` (403), `NotFoundException` (404), `DuplicateException` (409), `ValidationException` (400, 422), `RateLimitException` (429) and `ServerException` (5xx). Each carries `httpStatus`, Nuvion's `type`, the fields it objected to (`validations`) and the `requestId` to quote to Nuvion support. `isOutcomeUnknown()` (408, 429, 5xx) means Nuvion may have acted: look the record up before creating it again.
+Errors are `ApiException`, or one of its subclasses so each case can be caught on its own: `AuthenticationException` (401), `PermissionException` (403), `NotFoundException` (404), `DuplicateException` (409), `InvalidRequestException` (400, 422), `RateLimitException` (429) and `ServerException` (5xx). Each carries `httpStatus`, Nuvion's `type`, the fields it objected to (`validations`) and the `requestId` to quote to Nuvion support. `isOutcomeUnknown()` (408, 429, 5xx) means Nuvion may have acted: look the record up before creating it again.
 
 ### Webhooks
 
