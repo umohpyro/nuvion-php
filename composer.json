@@ -2,6 +2,7 @@
     "name": "umohpyro/nuvion",
     "description": "Unofficial PHP client for the Nuvion API. Runs on shared hosting: no dependencies beyond json and hash.",
     "type": "library",
+    "license": "MIT",
     "keywords": [
         "nuvion",
         "payments",
