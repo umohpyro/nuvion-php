@@ -215,6 +215,10 @@ final class ClientTest extends TestCase
         ob_start();
         var_dump($c);
         $this->assertStringNotContainsString('DUMPME', (string) ob_get_clean());
+        $this->assertStringNotContainsString('DUMPME', print_r((array) $c, true));
+        $this->assertStringNotContainsString('DUMPME', (string) @var_export($c, true));
+        $this->expectException(\LogicException::class);
+        serialize($c);
     }
 
     public function testLineBreaksInTheKeyOrVersionAreRefused(): void

@@ -79,13 +79,13 @@ $inflow = $nuvion->transfers->get($event['data']['id']);
 
 These are the calls the WordPress and WooCommerce plugin needs. The rest of the first release below follows.
 
-Run the tests with `composer install` then `composer test`.
+Run the tests with `composer install` then `composer test`, and the static analysis with `composer analyse`. See [SECURITY.md](SECURITY.md) to report a vulnerability and [CHANGELOG.md](CHANGELOG.md) for changes.
 
 ## Notes
 
 - This is the foundation for a WooCommerce and WordPress plugin, and for Laravel and WHMCS integrations.
 - Webhook verification uses `hash_hmac` and `hash_equals` over the raw body.
-- The API key is hidden from `var_dump` and `print_r`, and on PHP 8.2 or later the key and webhook secret are left out of stack traces. On PHP 8.1, set `zend.exception_ignore_args = On` (the production default) so they stay out of error logs.
+- The API key is hidden from `var_dump`, `print_r`, `var_export` and `(array)` casts, a client cannot be serialized, and on PHP 8.2 or later the key and webhook secret are left out of stack traces. On PHP 8.1, set `zend.exception_ignore_args = On` (the production default) so they stay out of error logs.
 
 ## What it will cover
 

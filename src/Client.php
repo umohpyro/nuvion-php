@@ -30,7 +30,12 @@ final class Client
     public readonly Transfers $transfers;
     public readonly Webhooks $webhooks;
 
-    private readonly string $apiKey;
+    /**
+     * Keys are held outside the object, so var_dump, var_export, print_r and (array) casts of a client never show one.
+     *
+     * @var \WeakMap<Client, string>|null
+     */
+    private static ?\WeakMap $keys = null;
     private readonly string $baseUrl;
     private readonly ?string $apiVersion;
     private readonly float $timeout;
@@ -68,7 +73,8 @@ final class Client
             throw new \InvalidArgumentException('environment is required: "sandbox" or "production".');
         }
 
-        $this->apiKey = $key;
+        self::$keys ??= new \WeakMap();
+        self::$keys[$this] = $key;
         $this->baseUrl = self::HOSTS[$env];
         $version = $options['api_version'] ?? null;
         if ($version !== null && (!is_string($version) || !preg_match('/^[!-~]+$/', $version))) {
@@ -93,6 +99,12 @@ final class Client
         return ['environment' => array_search($this->baseUrl, self::HOSTS, true), 'api_key' => '[hidden]'];
     }
 
+    /** A copy made by unserialize() would have no key, so a client cannot be serialized: build a new one. */
+    public function __serialize(): array
+    {
+        throw new \LogicException('A Nuvion client cannot be serialized. Create a new one where you need it.');
+    }
+
     /**
      * Sends a request and returns the response's `data`. Reads are retried on 408, 429, 5xx and network failures;
      * writes are sent once, because a retried write can move money twice.
@@ -115,7 +127,7 @@ final class Client
         }
 
         $headers = [
-            'Authorization' => 'Bearer ' . $this->apiKey,
+            'Authorization' => 'Bearer ' . (self::$keys[$this] ?? throw new \LogicException('This client has no API key.')),
             'Accept' => 'application/json',
             'User-Agent' => 'nuvion-php/' . self::VERSION,
         ];
@@ -175,7 +187,8 @@ final class Client
         $fields = [];
         foreach ($validations as $entry) {
             foreach (is_array($entry) ? $entry : [] as $field => $detail) {
-                $fields[] = $field . ': ' . (is_array($detail) ? ($detail['message'] ?? $detail['type'] ?? 'invalid') : 'invalid');
+                $why = is_array($detail) ? ($detail['message'] ?? $detail['type'] ?? null) : null;
+                $fields[] = $field . ': ' . (is_string($why) ? $why : 'invalid');
             }
         }
         if ($fields !== []) {
@@ -206,7 +219,8 @@ final class Client
     {
         $seconds = $retryAfter !== null && is_numeric($retryAfter)
             ? min((float) $retryAfter, 30.0)
-            : $this->retryDelay * (2 ** ($attempt - 1));
+            // Random jitter spreads out clients that failed at the same moment.
+            : $this->retryDelay * (2 ** ($attempt - 1)) * (0.5 + mt_rand() / mt_getrandmax() / 2);
         if ($seconds > 0) {
             usleep((int) ($seconds * 1_000_000));
         }
