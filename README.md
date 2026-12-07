@@ -1,6 +1,6 @@
 # Nuvion for PHP
 
-> **Status: in development, not published.** The collection calls below are built, unit tested and have been run against the Nuvion sandbox (7 December 2026), except the Interac funding session update. It is an **unofficial** project and is not endorsed by Nuvion.
+> **Status: in development, not published.** The collection calls below are built, unit tested and the reads and an open-banking funding session have been run against the Nuvion sandbox (7 December 2026). Not yet run there: account details create, webhook endpoint create, update and delete, and the Interac update. It is an **unofficial** project and is not endorsed by Nuvion.
 
 PHP client for the Nuvion API. It covers the same API as the other Nuvion SDKs, with the conventions of PHP developers.
 
