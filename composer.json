@@ -1,0 +1,29 @@
+{
+    "name": "umohpyro/nuvion",
+    "description": "Unofficial PHP client for the Nuvion API. Runs on shared hosting: no dependencies beyond json and hash.",
+    "type": "library",
+    "keywords": ["nuvion", "payments", "open banking", "mobile money", "interac", "webhooks"],
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "ext-hash": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5"
+    },
+    "suggest": {
+        "ext-openssl": "Needed by the default transport to reach the API over HTTPS"
+    },
+    "autoload": {
+        "psr-4": { "Nuvion\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Nuvion\\Tests\\": "tests/" }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

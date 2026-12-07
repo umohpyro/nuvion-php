@@ -1,35 +1,86 @@
 # Nuvion for PHP
 
-> **Status: not built yet.** This repository holds the plan and the rules. There is no installable package. It is an **unofficial** project and is not endorsed by Nuvion.
+> **Status: in development, not published.** The collection calls below are built and unit tested; they have not yet been run against the Nuvion sandbox. It is an **unofficial** project and is not endorsed by Nuvion.
 
 PHP client for the Nuvion API. It covers the same API as the other Nuvion SDKs, with the conventions of PHP developers.
 
 ## Package
 
 - **Name:** `umohpyro/nuvion` on Packagist (free today)
-- **Runtime:** PHP 8.1 or later. Uses PSR-18 (HTTP client), PSR-17 and PSR-3, so it works with Guzzle, Symfony HttpClient or any compliant client.
+- **Runtime:** PHP 8.1 or later, with only `json` and `hash` (and `openssl` for HTTPS, which every host that reaches the web has). No Composer dependencies, so it runs on shared hosting and can be bundled inside a WordPress plugin.
+- **HTTP:** the default transport uses PHP streams, so curl is not needed. To use your framework's client (WordPress's HTTP API, Guzzle, Symfony), implement the one-method `Nuvion\Transport\Transport` interface and pass it as `transport`.
 - **Install (once published):** `composer require umohpyro/nuvion`
 
-## What it will look like
-
-A sketch of the shape, **not working code yet**:
+## Use
 
 ```php
 use Nuvion\Client;
+use Nuvion\Exception\ApiException;
 
 $nuvion = new Client([
-    'api_key' => getenv('NUVION_API_KEY'),   // a secret key
+    'api_key' => getenv('NUVION_API_KEY'),   // a secret key; a publishable key is refused
     'environment' => 'sandbox',              // required: 'sandbox' or 'production'
 ]);
 
-$quote = $nuvion->fxQuotes->create([
-    'account_id' => $accountId, 'from_currency' => 'GBP', 'to_currency' => 'EUR', 'amount_from' => 1000,
+// Collect £25.00 by open banking: send the customer to checkout_url.
+$session = $nuvion->fundingSessions->create([
+    'account_id' => $accountId,
+    'amount' => 2500,                        // integer, smallest unit; a float is refused before sending
+    'funding_type' => 'open-banking',
+    'redirect_url' => 'https://shop.example/paid',
 ]);
+header('Location: ' . $session['checkout_url']);
+
+// Later: read it back rather than trusting the redirect.
+$status = $nuvion->fundingSessions->get($session['id'])['status'];   // settled, failed, expired, ...
+
+// Every page of inflows.
+foreach ($nuvion->transfers->all(['type' => 'inflow']) as $inflow) {
+    // ...
+}
 ```
 
+Errors are `ApiException` with `httpStatus`, Nuvion's `type`, the fields it objected to (`validations`) and the `requestId` to quote to Nuvion support. `isOutcomeUnknown()` (408, 429, 5xx) means Nuvion may have acted: look the record up before creating it again.
+
+### Webhooks
+
+```php
+use Nuvion\Webhook;
+use Nuvion\Exception\SignatureVerificationException;
+
+try {
+    $event = Webhook::constructEvent(
+        file_get_contents('php://input'),    // the raw body, never re-encoded JSON
+        getallheaders(),
+        getenv('NUVION_WEBHOOK_SECRET'),     // the whole secret, including nv_wsk_
+    );
+} catch (SignatureVerificationException $e) {
+    http_response_code(400);
+    exit;
+}
+// A valid signature proves the sender, not that the event is current: fetch the record before acting.
+$inflow = $nuvion->transfers->get($event['data']['id']);
+```
+
+## Built so far
+
+| Area | Methods |
+|---|---|
+| Funding sessions | `create`, `get`, `list`, `all`, `update` (Interac; not yet exercised in the sandbox) |
+| Account details | `create`, `get`, `list`, `all` |
+| Accounts | `get`, `list`, `all` |
+| Transfers | `get`, `list`, `all` (reading only; sending is not built yet) |
+| Webhook endpoints | `create`, `get`, `list`, `all`, `update`, `delete` |
+| Webhook verification | `Webhook::constructEvent`, `Webhook::verify` |
+
+These are the calls the WordPress and WooCommerce plugin needs. The rest of the first release below follows.
+
+Run the tests with `composer install` then `composer test`.
+
+## Notes
+
 - This is the foundation for a WooCommerce and WordPress plugin, and for Laravel and WHMCS integrations.
-- Must run on shared hosting: no extensions beyond `json` and `hash`, and no required framework.
-- Webhook verification uses `hash_hmac` and `hash_equals` over `php://input`, the raw body.
+- Webhook verification uses `hash_hmac` and `hash_equals` over the raw body.
 
 ## What it will cover
 
@@ -81,7 +132,7 @@ Also: the [corridor tester](https://corridors.umoh.name.ng), which runs each rai
 
 ## Plan
 
-- [ ] Write the typed client core: auth, environments, errors, request IDs, pagination, retries for reads
+- [x] Write the typed client core: auth, environments, errors, request IDs, pagination, retries for reads
 - [ ] First release endpoints, each checked against the sandbox
 - [ ] Webhook verification, with tests built from real signed events
 - [ ] README examples that run, and a changelog
