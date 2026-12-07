@@ -1,6 +1,6 @@
 # Nuvion for PHP
 
-> **Status: in development, not published.** The collection calls below are built and unit tested; they have not yet been run against the Nuvion sandbox. It is an **unofficial** project and is not endorsed by Nuvion.
+> **Status: in development, not published.** The collection calls below are built, unit tested and have been run against the Nuvion sandbox (7 December 2026), except the Interac funding session update. It is an **unofficial** project and is not endorsed by Nuvion.
 
 PHP client for the Nuvion API. It covers the same API as the other Nuvion SDKs, with the conventions of PHP developers.
 
@@ -26,8 +26,12 @@ $nuvion = new Client([
 $session = $nuvion->fundingSessions->create([
     'account_id' => $accountId,
     'amount' => 2500,                        // integer, smallest unit; a float is refused before sending
+    'currency' => 'GBP',
+    'country_code' => 'GB',
     'funding_type' => 'open-banking',
     'redirect_url' => 'https://shop.example/paid',
+    'unique_reference' => 'order-1042',
+    'narration' => 'Order 1042',
 ]);
 header('Location: ' . $session['checkout_url']);
 
