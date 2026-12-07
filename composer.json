@@ -16,11 +16,16 @@
         "ext-hash": "*"
     },
     "require-dev": {
+        "nyholm/psr7": "^1.8",
         "phpstan/phpstan": "^2.1",
-        "phpunit/phpunit": "^10.5"
+        "phpunit/phpunit": "^10.5",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0"
     },
     "suggest": {
-        "ext-openssl": "Needed by the default transport to reach the API over HTTPS"
+        "ext-openssl": "Needed by the default transport to reach the API over HTTPS",
+        "psr/http-client": "To send through Guzzle, Symfony HttpClient or another PSR-18 client with Psr18Transport",
+        "psr/http-factory": "Needed with psr/http-client for Psr18Transport"
     },
     "autoload": {
         "psr-4": {

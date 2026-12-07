@@ -8,7 +8,7 @@ PHP client for the Nuvion API. It covers the same API as the other Nuvion SDKs, 
 
 - **Name:** `umohpyro/nuvion` on Packagist (free today)
 - **Runtime:** PHP 8.1 or later, with only `json` and `hash` (and `openssl` for HTTPS, which every host that reaches the web has). No Composer dependencies, so it runs on shared hosting and can be bundled inside a WordPress plugin.
-- **HTTP:** the default transport uses PHP streams, so curl is not needed. To use your framework's client (WordPress's HTTP API, Guzzle, Symfony), implement the one-method `Nuvion\Transport\Transport` interface and pass it as `transport`.
+- **HTTP:** the default transport uses PHP streams, so curl is not needed. To use your framework's client (WordPress's HTTP API, Guzzle, Symfony), pass `new Nuvion\Transport\Psr18Transport($psrClient, $requestFactory, $streamFactory)` as `transport` (this needs `psr/http-client` and `psr/http-factory`; turn redirects off in that client), or implement the one-method `Nuvion\Transport\Transport` interface.
 - **Install (once published):** `composer require umohpyro/nuvion`
 
 ## Use
@@ -44,7 +44,7 @@ foreach ($nuvion->transfers->all(['type' => 'inflow']) as $inflow) {
 }
 ```
 
-Errors are `ApiException` with `httpStatus`, Nuvion's `type`, the fields it objected to (`validations`) and the `requestId` to quote to Nuvion support. `isOutcomeUnknown()` (408, 429, 5xx) means Nuvion may have acted: look the record up before creating it again.
+Errors are `ApiException`, or one of its subclasses so each case can be caught on its own: `AuthenticationException` (401), `PermissionException` (403), `NotFoundException` (404), `DuplicateException` (409), `ValidationException` (400, 422), `RateLimitException` (429) and `ServerException` (5xx). Each carries `httpStatus`, Nuvion's `type`, the fields it objected to (`validations`) and the `requestId` to quote to Nuvion support. `isOutcomeUnknown()` (408, 429, 5xx) means Nuvion may have acted: look the record up before creating it again.
 
 ### Webhooks
 

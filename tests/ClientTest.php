@@ -232,4 +232,30 @@ final class ClientTest extends TestCase
             }
         }
     }
+
+    public function testEachStatusGetsItsOwnErrorType(): void
+    {
+        $cases = [
+            401 => \Nuvion\Exception\AuthenticationException::class,
+            403 => \Nuvion\Exception\PermissionException::class,
+            404 => \Nuvion\Exception\NotFoundException::class,
+            409 => \Nuvion\Exception\DuplicateException::class,
+            400 => \Nuvion\Exception\ValidationException::class,
+            422 => \Nuvion\Exception\ValidationException::class,
+            429 => \Nuvion\Exception\RateLimitException::class,
+            503 => \Nuvion\Exception\ServerException::class,
+            418 => ApiException::class,
+        ];
+        foreach ($cases as $status => $class) {
+            // POST, so nothing is retried and one queued answer is enough.
+            $t = new FakeTransport([FakeTransport::json($status, ['type' => 'error_x', 'message' => 'no'])]);
+            try {
+                $this->client($t)->accountDetails->create(['account_id' => 'acc_1']);
+                $this->fail("no error for $status");
+            } catch (ApiException $e) {
+                $this->assertSame($class, $e::class, "status $status");
+                $this->assertSame($status, $e->httpStatus);
+            }
+        }
+    }
 }
