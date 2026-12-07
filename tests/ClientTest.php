@@ -188,4 +188,23 @@ final class ClientTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->client(new FakeTransport())->accountDetails->get('');
     }
+
+    public function testEmptyBodyIsSentAsAnObject(): void
+    {
+        $t = new FakeTransport([FakeTransport::json(201, ['data' => ['id' => 'fs_3', 'status' => 'processing']])]);
+        $this->client($t)->fundingSessions->update('fs_3');
+        $this->assertSame('PATCH', $t->sent[0]['method']);
+        $this->assertSame('{}', $t->sent[0]['body']);
+    }
+
+    public function testWebhookDeleteSendsEntityInTheBody(): void
+    {
+        $t = new FakeTransport([FakeTransport::json(200, ['data' => []]), FakeTransport::json(200, ['data' => []])]);
+        $c = $this->client($t);
+        $c->webhooks->delete('wh_1');
+        $c->webhooks->delete('wh_1', ['entity_id' => 'ent_1']);
+        $this->assertNull($t->sent[0]['body']);
+        $this->assertSame('https://api.nuvion.dev/entity-webhooks/wh_1', $t->sent[1]['url']);
+        $this->assertSame('{"entity_id":"ent_1"}', $t->sent[1]['body']);
+    }
 }

@@ -52,9 +52,13 @@ final class Webhooks extends Resource
         return $this->client->request('PATCH', '/entity-webhooks/' . self::id($id), [], $params);
     }
 
-    /** @return array<string, mixed> */
-    public function delete(string $id): array
+    /**
+     * @param array<string, mixed> $params entity_id
+     * @return array<string, mixed>
+     */
+    public function delete(string $id, array $params = []): array
     {
-        return $this->client->request('DELETE', '/entity-webhooks/' . self::id($id));
+        // Nuvion reads entity_id from the JSON body on DELETE, not the query string.
+        return $this->client->request('DELETE', '/entity-webhooks/' . self::id($id), [], $params === [] ? null : $params);
     }
 }

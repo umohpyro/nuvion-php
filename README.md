@@ -1,6 +1,6 @@
 # Nuvion for PHP
 
-> **Status: in development, not published.** The collection calls below are built and unit tested. The reads and an open-banking funding session have also been run against the Nuvion sandbox (7 December 2026). Not yet run there: account details create, webhook endpoint create, update and delete, and the Interac update. It is an **unofficial** project and is not endorsed by Nuvion.
+> **Status: in development, not published.** The collection calls below are built and unit tested. Every call below has also been run against the Nuvion sandbox (7 December 2026) except the Interac funding session (create and update), because Nuvion's Interac provider returned 503 that day. It is an **unofficial** project and is not endorsed by Nuvion.
 
 PHP client for the Nuvion API. It covers the same API as the other Nuvion SDKs, with the conventions of PHP developers.
 
@@ -71,10 +71,10 @@ $inflow = $nuvion->transfers->get($event['data']['id']);
 | Area | Methods |
 |---|---|
 | Funding sessions | `create`, `get`, `list`, `all`, `update` (Interac; not yet exercised in the sandbox) |
-| Account details | `create`, `get`, `list`, `all` |
+| Account details | `create` (the result is under `account_details`), `get`, `list`, `all` |
 | Accounts | `get`, `list`, `all` |
 | Transfers | `get`, `list`, `all` (reading only; sending is not built yet) |
-| Webhook endpoints | `create`, `get`, `list`, `all`, `update`, `delete` |
+| Webhook endpoints | `create`, `get`, `list`, `all`, `update`, `delete` (`entity_id` goes in its body) |
 | Webhook verification | `Webhook::constructEvent`, `Webhook::verify` |
 
 These are the calls the WordPress and WooCommerce plugin needs. The rest of the first release below follows.

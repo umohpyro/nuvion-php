@@ -111,7 +111,12 @@ final class Client
         if ($this->apiVersion !== null) {
             $headers['X-API-Version'] = $this->apiVersion;
         }
-        $payload = $body === null ? null : json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
+        // An empty body is sent as `{}`: json_encode([]) would send a JSON array.
+        $payload = match (true) {
+            $body === null => null,
+            $body === [] => '{}',
+            default => json_encode($body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES),
+        };
 
         $attempts = $method === 'GET' ? $this->maxReadRetries + 1 : 1;
         for ($attempt = 1; ; $attempt++) {
