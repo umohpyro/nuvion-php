@@ -28,7 +28,7 @@ final class Webhook
     public static function constructEvent(
         string $rawBody,
         array $headers,
-        string $secret,
+        #[\SensitiveParameter] string $secret,
         ?int $toleranceSeconds = self::DEFAULT_TOLERANCE,
         ?int $now = null,
     ): array {
@@ -57,7 +57,7 @@ final class Webhook
     }
 
     /** Signature check alone, in constant time. Use the timestamp header value exactly as received. */
-    public static function verify(string $rawBody, string $timestamp, string $signature, string $secret): bool
+    public static function verify(string $rawBody, string $timestamp, string $signature, #[\SensitiveParameter] string $secret): bool
     {
         if ($secret === '') {
             return false;

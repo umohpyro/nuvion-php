@@ -69,4 +69,19 @@ final class WebhookTest extends TestCase
     {
         return ['x-nuvion-event-timestamp' => self::TIMESTAMP, 'x-nuvion-event-signature' => self::SIGNATURE];
     }
+
+    /** #[\SensitiveParameter] exists from PHP 8.2; on 8.1 the attribute is ignored. */
+    #[\PHPUnit\Framework\Attributes\RequiresPhp('>= 8.2')]
+    public function testTheSecretStaysOutOfStackTraces(): void
+    {
+        $old = ini_set('zend.exception_ignore_args', '0');
+        try {
+            Webhook::constructEvent('{}', ['x-nuvion-event-timestamp' => 't', 'x-nuvion-event-signature' => 'bad'], 'nv_wsk_TRACEME');
+            $this->fail('accepted a bad signature');
+        } catch (SignatureVerificationException $e) {
+            $this->assertStringNotContainsString('TRACEME', $e->getTraceAsString());
+        } finally {
+            ini_set('zend.exception_ignore_args', (string) $old);
+        }
+    }
 }

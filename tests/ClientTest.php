@@ -207,4 +207,25 @@ final class ClientTest extends TestCase
         $this->assertSame('https://api.nuvion.dev/entity-webhooks/wh_1', $t->sent[1]['url']);
         $this->assertSame('{"entity_id":"ent_1"}', $t->sent[1]['body']);
     }
+
+    public function testTheKeyStaysOutOfDumps(): void
+    {
+        $c = new Client(['api_key' => 'nv_live_sk_DUMPME', 'environment' => 'sandbox']);
+        $this->assertStringNotContainsString('DUMPME', print_r($c, true));
+        ob_start();
+        var_dump($c);
+        $this->assertStringNotContainsString('DUMPME', (string) ob_get_clean());
+    }
+
+    public function testLineBreaksInTheKeyOrVersionAreRefused(): void
+    {
+        foreach ([['api_key' => "nv_live_sk_x\r\nX-Evil: 1"], ['api_key' => 'nv_live_sk_x', 'api_version' => "2026-02-06\r\nX-Evil: 1"]] as $bad) {
+            try {
+                new Client($bad + ['environment' => 'sandbox']);
+                $this->fail('accepted ' . json_encode($bad));
+            } catch (\InvalidArgumentException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
 }

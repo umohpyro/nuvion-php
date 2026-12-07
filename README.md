@@ -85,6 +85,7 @@ Run the tests with `composer install` then `composer test`.
 
 - This is the foundation for a WooCommerce and WordPress plugin, and for Laravel and WHMCS integrations.
 - Webhook verification uses `hash_hmac` and `hash_equals` over the raw body.
+- The API key is hidden from `var_dump` and `print_r`, and on PHP 8.2 or later the key and webhook secret are left out of stack traces. On PHP 8.1, set `zend.exception_ignore_args = On` (the production default) so they stay out of error logs.
 
 ## What it will cover
 

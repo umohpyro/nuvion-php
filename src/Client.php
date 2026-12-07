@@ -49,7 +49,7 @@ final class Client
      *   transport?: Transport,
      * } $options
      */
-    public function __construct(array $options)
+    public function __construct(#[\SensitiveParameter] array $options)
     {
         $key = $options['api_key'] ?? null;
         if (!is_string($key) || $key === '') {
@@ -59,6 +59,10 @@ final class Client
             // Nuvion answers 401 to a publishable key; say why before sending it.
             throw new \InvalidArgumentException('This is a publishable key. The Nuvion API needs a secret key.');
         }
+        if (!preg_match('/^[!-~]+$/', $key)) {
+            // Spaces or line breaks would break the header, or add one of their own.
+            throw new \InvalidArgumentException('api_key has spaces or line breaks in it. Copy the key again.');
+        }
         $env = $options['environment'] ?? null;
         if (!is_string($env) || !isset(self::HOSTS[$env])) {
             throw new \InvalidArgumentException('environment is required: "sandbox" or "production".');
@@ -66,7 +70,11 @@ final class Client
 
         $this->apiKey = $key;
         $this->baseUrl = self::HOSTS[$env];
-        $this->apiVersion = $options['api_version'] ?? null;
+        $version = $options['api_version'] ?? null;
+        if ($version !== null && (!is_string($version) || !preg_match('/^[!-~]+$/', $version))) {
+            throw new \InvalidArgumentException('api_version must be a date such as 2026-02-06.');
+        }
+        $this->apiVersion = $version;
         $this->timeout = (float) ($options['timeout'] ?? 30);
         $this->maxReadRetries = max(0, (int) ($options['max_read_retries'] ?? 2));
         $this->retryDelay = max(0.0, (float) ($options['retry_delay'] ?? 0.5));
@@ -77,6 +85,12 @@ final class Client
         $this->accounts = new Accounts($this);
         $this->transfers = new Transfers($this);
         $this->webhooks = new Webhooks($this);
+    }
+
+    /** Keeps the key out of var_dump and print_r output. */
+    public function __debugInfo(): array
+    {
+        return ['environment' => array_search($this->baseUrl, self::HOSTS, true), 'api_key' => '[hidden]'];
     }
 
     /**
