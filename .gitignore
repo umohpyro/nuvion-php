@@ -3,3 +3,4 @@
 /.phpunit.cache/
 .env*
 /.phpunit.result.cache
+.readme-check/
