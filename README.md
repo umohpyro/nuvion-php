@@ -113,7 +113,7 @@ $record = $nuvion->retrieveEventRecord($event);   // the transfer, funding sessi
 
 Creating a counterparty is not deduplicated by Nuvion, so it is sent once: after a failure with no answer, check the list before creating another.
 
-Run the tests with `composer install` then `composer test`, and the static analysis with `composer analyse`. With a sandbox key in `NUVION_API_KEY`, `php scripts/smoke.php` runs every call against the sandbox (it sends three 1.00 GBP book transfers between the entity's own accounts), and `php scripts/readme-examples.php` runs the examples above. See [SECURITY.md](SECURITY.md) to report a vulnerability and [CHANGELOG.md](CHANGELOG.md) for changes.
+Run the tests with `composer install` then `composer test`, and the static analysis with `composer analyse`. With a sandbox key in `NUVION_API_KEY`, `php scripts/smoke.php` runs every call against the sandbox (it sends three 1.00 GBP book transfers between the entity's own accounts), and `php scripts/readme-examples.php` runs the examples above. See [SECURITY.md](https://github.com/umohpyro/nuvion-php/blob/main/SECURITY.md) to report a vulnerability and [CHANGELOG.md](https://github.com/umohpyro/nuvion-php/blob/main/CHANGELOG.md) for changes.
 
 ## Notes
 
@@ -164,4 +164,4 @@ Also: the [corridor tester](https://corridors.umoh.name.ng), which runs each rai
 
 ## Disclaimer
 
-This is an independent project and not an official Nuvion product. Versions before 1.0 may change. Try it in the sandbox before you use it with production money. It is released under the [MIT licence](LICENSE).
+This is an independent project and not an official Nuvion product. Versions before 1.0 may change. Try it in the sandbox before you use it with production money. It is released under the [MIT licence](https://github.com/umohpyro/nuvion-php/blob/main/LICENSE).
