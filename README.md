@@ -30,8 +30,8 @@ $session = $nuvion->fundingSessions->create([
     'country_code' => 'GB',
     'funding_type' => 'open-banking',
     'redirect_url' => 'https://shop.example/paid',
-    'unique_reference' => 'order-1042',
-    'narration' => 'Order 1042',
+    'unique_reference' => 'order-' . $orderId,   // one per order: a reused reference is refused
+    'narration' => 'Order ' . $orderId,
 ]);
 header('Location: ' . $session['checkout_url']);
 
@@ -60,7 +60,7 @@ try {
         'amount' => 100,                     // 1.00 GBP
         'currency' => 'GBP',
         'payment_type' => 'book-transfer',   // or bank-transfer, momo-transfer, stablecoin-transfer
-        'narration' => 'Payout 1042',
+        'narration' => 'Payout ' . $payoutId,
         'unique_reference' => $reference,
     ]);
     $status = $transfer['status'];           // it may already have failed: check it
@@ -113,7 +113,7 @@ $record = $nuvion->retrieveEventRecord($event);   // the transfer, funding sessi
 
 Creating a counterparty is not deduplicated by Nuvion, so it is sent once: after a failure with no answer, check the list before creating another.
 
-Run the tests with `composer install` then `composer test`, and the static analysis with `composer analyse`. See [SECURITY.md](SECURITY.md) to report a vulnerability and [CHANGELOG.md](CHANGELOG.md) for changes.
+Run the tests with `composer install` then `composer test`, and the static analysis with `composer analyse`. With a sandbox key in `NUVION_API_KEY`, `php scripts/smoke.php` runs every call against the sandbox (it sends three 1.00 GBP book transfers between the entity's own accounts), and `php scripts/readme-examples.php` runs the examples above. See [SECURITY.md](SECURITY.md) to report a vulnerability and [CHANGELOG.md](CHANGELOG.md) for changes.
 
 ## Notes
 
@@ -160,7 +160,7 @@ Also: the [corridor tester](https://corridors.umoh.name.ng), which runs each rai
 - [x] A changelog
 - [x] Publish version 0.1.0
 - [x] The rest of the first release endpoints, and `transfers->send()`, each checked against the sandbox (0.2.0)
-- [ ] Webhook tests built from real signed events
+- [x] Webhook tests built from real signed events
 
 ## Disclaimer
 

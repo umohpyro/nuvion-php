@@ -14,7 +14,8 @@ The PHP SDK now covers the same API as the Node and Python SDKs.
 - Entities (`get`, `list`, `all`, and `create` and `update` for individuals and businesses) and bank codes by country.
 - Webhook delivery logs (`logs`, `allLogs`).
 - `$nuvion->retrieveEventRecord($event)`, which fetches the record a verified webhook event is about.
-- All of the above run against the Nuvion sandbox.
+- All of the above run against the Nuvion sandbox, with `scripts/smoke.php` (every call) and `scripts/readme-examples.php` (every README example).
+- Webhook verification is now also tested with real signed sandbox deliveries.
 
 ## 0.1.0 - 2026-12-07
 
