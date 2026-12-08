@@ -232,6 +232,12 @@ final class Client
         }
     }
 
+    /** @internal Waits before `transfers->send()` sends again. */
+    public function backoff(int $attempt): void
+    {
+        $this->pause($attempt, null);
+    }
+
     private function pause(int $attempt, ?string $retryAfter): void
     {
         $seconds = $retryAfter !== null && is_numeric($retryAfter)

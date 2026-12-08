@@ -2,6 +2,11 @@
 
 All notable changes are listed here. The project follows [semantic versioning](https://semver.org).
 
+## Unreleased
+
+- `transfers->send()`: sends a transfer at most once and finds out what happened when the answer is lost. It sends again with the same `unique_reference` on no answer, a timeout, a 429 or a 5xx, returns the existing transfer on a 409 when it is the same payment, and throws `TransferReferenceConflictException` or `TransferOutcomeUnknownException` otherwise. Run against the Nuvion sandbox, including a lost first answer.
+- `transfers->create()`, sent once and never retried.
+
 ## 0.1.0 - 2026-12-07
 
 First release, under the MIT licence.

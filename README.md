@@ -44,6 +44,35 @@ foreach ($nuvion->transfers->all(['type' => 'inflow']) as $inflow) {
 }
 ```
 
+### Sending money
+
+```php
+use Nuvion\Exception\TransferOutcomeUnknownException;
+use Nuvion\Exception\TransferReferenceConflictException;
+
+// Save the reference with the payment before calling: it is what stops a resend from paying twice.
+$reference = 'payout-' . $payoutId;
+try {
+    $transfer = $nuvion->transfers->send([
+        'account_id' => $accountId,
+        'counterparty_id' => $counterpartyId,
+        'payment_detail_id' => $paymentDetailId,
+        'amount' => 100,                     // 1.00 GBP
+        'currency' => 'GBP',
+        'payment_type' => 'book-transfer',   // or bank-transfer, momo-transfer, stablecoin-transfer
+        'narration' => 'Payout 1042',
+        'unique_reference' => $reference,
+    ]);
+    $status = $transfer['status'];           // it may already have failed: check it
+} catch (TransferOutcomeUnknownException $e) {
+    // Nuvion never answered and no transfer has the reference yet: check again later, never send with a new reference.
+} catch (TransferReferenceConflictException $e) {
+    // The reference already pays something else ($e->transfer).
+}
+```
+
+`send()` sends again with the same `unique_reference` when the answer is lost (no answer, a timeout, a 429 or a 5xx), up to 3 times with backoff. Nuvion refuses a second transfer with a reference it has seen, so this cannot pay twice. When Nuvion says the reference is taken, `send()` returns the transfer that has it if the account, amount, currency and payment type match. Any other refusal is thrown as it came. `create()` sends once and leaves all of that to you.
+
 Errors are `ApiException`, or one of its subclasses so each case can be caught on its own: `AuthenticationException` (401), `PermissionException` (403), `NotFoundException` (404), `DuplicateException` (409), `InvalidRequestException` (400, 422), `RateLimitException` (429) and `ServerException` (5xx). Each carries `httpStatus`, Nuvion's `type`, the fields it objected to (`validations`) and the `requestId` to quote to Nuvion support. `isOutcomeUnknown()` (408, 429, 5xx) means Nuvion may have acted: look the record up before creating it again.
 
 ### Webhooks
@@ -73,7 +102,7 @@ $inflow = $nuvion->transfers->get($event['data']['id']);
 | Funding sessions | `create`, `get`, `list`, `all`, `update` (Interac; not yet exercised in the sandbox) |
 | Account details | `create` (the result is under `account_details`), `get`, `list`, `all` |
 | Accounts | `get`, `list`, `all` |
-| Transfers | `get`, `list`, `all` (reading only; sending is not built yet) |
+| Transfers | `send`, `create`, `get`, `list`, `all` |
 | Webhook endpoints | `create`, `get`, `list`, `all`, `update`, `delete` (`entity_id` goes in its body) |
 | Webhook verification | `Webhook::constructEvent`, `Webhook::verify` |
 
