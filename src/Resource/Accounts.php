@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Nuvion\Resource;
 
-/** Read accounts and their balances (`balance.current`, `balance.available`, in the smallest unit). */
+/** The entity's accounts and their balances (`balance.current`, `balance.available`, in the smallest unit). */
 final class Accounts extends Resource
 {
     /**
@@ -32,5 +32,38 @@ final class Accounts extends Resource
     public function all(array $query = []): \Generator
     {
         return $this->iterate('/accounts', $query);
+    }
+
+    /**
+     * The answer holds the new account under `account`.
+     *
+     * @param array<string, mixed> $params type, currency, display_name, entity_id
+     * @return array<string, mixed>
+     */
+    public function create(array $params): array
+    {
+        return $this->client->request('POST', '/accounts', [], $params);
+    }
+
+    /**
+     * Nuvion answers with the account as it was before the change: `get()` it to read the new values.
+     *
+     * @param array<string, mixed> $params
+     * @return array<string, mixed>
+     */
+    public function update(string $id, array $params): array
+    {
+        return $this->client->request('PATCH', '/accounts/' . self::id($id), [], $params);
+    }
+
+    /**
+     * One month, or a range within one month. The next page's cursor is `pagination.next_cursor`.
+     *
+     * @param array<string, mixed> $query year, month, start_date, end_date, limit, cursor, entity_id
+     * @return array<string, mixed>
+     */
+    public function statements(string $id, array $query = []): array
+    {
+        return $this->client->request('GET', '/accounts/' . self::id($id) . '/statements', $query);
     }
 }

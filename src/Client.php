@@ -13,9 +13,15 @@ use Nuvion\Exception\PermissionException;
 use Nuvion\Exception\RateLimitException;
 use Nuvion\Exception\ServerException;
 use Nuvion\Exception\InvalidRequestException;
+use Nuvion\Exception\NuvionException;
 use Nuvion\Resource\AccountDetails;
 use Nuvion\Resource\Accounts;
+use Nuvion\Resource\BankCodes;
+use Nuvion\Resource\Counterparties;
+use Nuvion\Resource\Entities;
+use Nuvion\Resource\FxQuotes;
 use Nuvion\Resource\FundingSessions;
+use Nuvion\Resource\PaymentDetails;
 use Nuvion\Resource\Transfers;
 use Nuvion\Resource\Webhooks;
 use Nuvion\Transport\StreamTransport;
@@ -23,7 +29,7 @@ use Nuvion\Transport\Transport;
 
 final class Client
 {
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.2.0';
 
     /** Both environments issue keys that start with `nv_live_`, so the key cannot say which one it is for. */
     public const HOSTS = [
@@ -36,6 +42,11 @@ final class Client
     public readonly Accounts $accounts;
     public readonly Transfers $transfers;
     public readonly Webhooks $webhooks;
+    public readonly Counterparties $counterparties;
+    public readonly PaymentDetails $paymentDetails;
+    public readonly FxQuotes $fxQuotes;
+    public readonly Entities $entities;
+    public readonly BankCodes $bankCodes;
 
     /**
      * Keys are held outside the object, so var_dump, var_export, print_r and (array) casts of a client never show one.
@@ -98,6 +109,47 @@ final class Client
         $this->accounts = new Accounts($this);
         $this->transfers = new Transfers($this);
         $this->webhooks = new Webhooks($this);
+        $this->counterparties = new Counterparties($this);
+        $this->paymentDetails = new PaymentDetails($this);
+        $this->fxQuotes = new FxQuotes($this);
+        $this->entities = new Entities($this);
+        $this->bankCodes = new BankCodes($this);
+    }
+
+    /**
+     * Nuvion's current record for a verified webhook event: the transfer for `inflows.*` and `outflows.*`, the session
+     * for `funding_sessions.*`, the account, account details or entity for theirs. A signature proves who sent an
+     * event, not that it is current or that it is for you, so act on this record rather than on the event body.
+     *
+     * @param array<string, mixed> $event the result of `Webhook::constructEvent()`
+     * @return array<string, mixed>
+     */
+    public function retrieveEventRecord(array $event): array
+    {
+        $name = is_string($event['event'] ?? null) ? $event['event'] : '';
+        $group = explode('.', $name)[0];
+        $data = is_array($event['data'] ?? null) ? $event['data'] : [];
+        // accounts.created and account_details.created nest the record one level down. Transfer events also carry an
+        // `account`, a summary of the account the money moved in, so the unwrap is only for these two groups.
+        $nested = match ($group) {
+            'accounts' => $data['account'] ?? null,
+            'account_details' => $data['account_details'] ?? null,
+            default => null,
+        };
+        $d = is_array($nested) ? $nested : $data;
+        $id = $group === 'funding_sessions' ? ($d['funding_session_id'] ?? $d['id'] ?? null) : ($d['id'] ?? null);
+        if (!is_string($id) || $id === '') {
+            throw new NuvionException("The $name event carries no record id (a test event carries only webhook_id).");
+        }
+        $query = is_string($d['entity_id'] ?? null) ? ['entity_id' => $d['entity_id']] : [];
+        return match ($group) {
+            'inflows', 'outflows' => $this->transfers->get($id, $query),
+            'funding_sessions' => $this->fundingSessions->get($id, $query),
+            'accounts' => $this->accounts->get($id, $query),
+            'account_details' => $this->accountDetails->get($id, $query),
+            'entities' => $this->entities->get($id),
+            default => throw new NuvionException("This release cannot fetch the record of a $name event."),
+        };
     }
 
     /** Keeps the key out of var_dump and print_r output. */
