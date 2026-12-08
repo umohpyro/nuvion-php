@@ -126,12 +126,12 @@ These come from the [Nuvion docs](https://docs.nuvion.co) and from testing again
 
 ## Other Nuvion SDKs and tools
 
-| Repository | Language |
-|---|---|
-| `nuvion-node` | TypeScript |
-| `nuvion-go` | Go |
-| `nuvion-rust` | Rust |
-| `nuvion-python` | Python |
+| SDK | Language | Package |
+|---|---|---|
+| [`nuvion-node`](https://github.com/umohpyro/nuvion-node) | TypeScript and JavaScript (Node.js) | [`@umohpyro/nuvion`](https://www.npmjs.com/package/@umohpyro/nuvion) on npm: `npm install @umohpyro/nuvion` |
+| [`nuvion-python`](https://github.com/umohpyro/nuvion-python) | Python (sync and async) | [`umohpyro-nuvion`](https://pypi.org/project/umohpyro-nuvion/) on PyPI: `pip install umohpyro-nuvion` |
+| `nuvion-go` | Go | Not built yet |
+| `nuvion-rust` | Rust | Not built yet |
 
 Also: the [corridor tester](https://corridors.umoh.name.ng), which runs each rail in the sandbox and shows every request and response, and the [Nuvion documentation](https://docs.nuvion.co).
 
