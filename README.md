@@ -1,6 +1,6 @@
 # Nuvion for PHP
 
-> **Status: 0.1.0, an early release.** The calls below are unit tested, and all of them except the Interac funding session (create and update) have been run against the Nuvion sandbox. It is an **unofficial** project and is not endorsed by Nuvion.
+> **Status: 0.2.0, an early release.** It covers the same API as the Node and Python SDKs. Every call is unit tested, and all of them except the Interac funding session (create and update) have been run against the Nuvion sandbox. It is an **unofficial** project and is not endorsed by Nuvion.
 
 PHP client for the Nuvion API. It covers the same API as the other Nuvion SDKs, with the conventions of PHP developers.
 
@@ -92,21 +92,26 @@ try {
     exit;
 }
 // A valid signature proves the sender, not that the event is current: fetch the record before acting.
-$inflow = $nuvion->transfers->get($event['data']['id']);
+$record = $nuvion->retrieveEventRecord($event);   // the transfer, funding session, account, account details or entity
 ```
 
-## Built so far
+## What it covers
 
 | Area | Methods |
 |---|---|
-| Funding sessions | `create`, `get`, `list`, `all`, `update` (Interac; not yet exercised in the sandbox) |
+| Accounts | `create` (the result is under `account`), `get`, `list`, `all`, `update`, `statements` |
 | Account details | `create` (the result is under `account_details`), `get`, `list`, `all` |
-| Accounts | `get`, `list`, `all` |
+| Counterparties | `create`, `get`, `list`, `all`, `update` |
+| Payment details | `create`, `get`, `update` |
+| FX quotes | `create`, `get` |
 | Transfers | `send`, `create`, `get`, `list`, `all` |
-| Webhook endpoints | `create`, `get`, `list`, `all`, `update`, `delete` (`entity_id` goes in its body) |
-| Webhook verification | `Webhook::constructEvent`, `Webhook::verify` |
+| Funding sessions | `create`, `get`, `list`, `all`, `update` (Interac; not yet exercised in the sandbox) |
+| Entities | `get`, `list`, `all`, `createIndividual`, `updateIndividual`, `createBusiness`, `updateBusiness` |
+| Bank codes | `get` by country |
+| Webhook endpoints | `create`, `get`, `list`, `all`, `update`, `delete` (`entity_id` goes in its body), `logs`, `allLogs` |
+| Webhook events | `Webhook::constructEvent`, `Webhook::verify`, `$nuvion->retrieveEventRecord($event)` |
 
-These are the calls the WordPress and WooCommerce plugin needs. The rest of the first release below follows.
+Creating a counterparty is not deduplicated by Nuvion, so it is sent once: after a failure with no answer, check the list before creating another.
 
 Run the tests with `composer install` then `composer test`, and the static analysis with `composer analyse`. See [SECURITY.md](SECURITY.md) to report a vulnerability and [CHANGELOG.md](CHANGELOG.md) for changes.
 
@@ -116,26 +121,9 @@ Run the tests with `composer install` then `composer test`, and the static analy
 - Webhook verification uses `hash_hmac` and `hash_equals` over the raw body.
 - The API key is hidden from `var_dump`, `print_r`, `var_export` and `(array)` casts, a client cannot be serialized, and on PHP 8.2 or later the key and webhook secret are left out of stack traces. On PHP 8.1, set `zend.exception_ignore_args = On` (the production default) so they stay out of error logs.
 
-## What it will cover
+## Not covered yet
 
-**First release** (the calls the corridor tester and the example apps already make against the sandbox, plus a few more from the reference):
-
-| Area | Endpoints |
-|---|---|
-| Accounts | create, get, list, update, statements |
-| Account details | create, list, get |
-| Counterparties | create, get, list, update |
-| Payment details | create, get, update |
-| FX quotes | create, get |
-| Transfers | create (bank, mobile money, stablecoin, book), get, list |
-| Funding sessions | create, get, list, update |
-| Entities | get, list, create and update (individual and business) |
-| Bank codes | get by country |
-| Webhooks | create, list, get, update, delete, logs, signature verification |
-
-Entity updates and the Interac funding session update are documented but have not been exercised in the sandbox, so they ship as untested until they are.
-
-**Later:** cards, payment intents and refunds, capital, business categories.
+Cards, payment intents and refunds, capital, and business categories.
 
 ## The rules every Nuvion SDK follows
 
@@ -171,7 +159,7 @@ Also: the [corridor tester](https://corridors.umoh.name.ng), which runs each rai
 - [x] Webhook verification, with a test vector computed independently
 - [x] A changelog
 - [x] Publish version 0.1.0
-- [ ] The rest of the first release endpoints, each checked against the sandbox
+- [x] The rest of the first release endpoints, and `transfers->send()`, each checked against the sandbox (0.2.0)
 - [ ] Webhook tests built from real signed events
 
 ## Disclaimer
