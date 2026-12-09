@@ -29,20 +29,22 @@ $session = $nuvion->fundingSessions->create([
     'currency' => 'GBP',
     'country_code' => 'GB',
     'funding_type' => 'open-banking',
-    'redirect_url' => 'https://shop.example/paid',
+    'redirect_url' => 'https://shop.example/return',
     'unique_reference' => 'order-' . $orderId,   // one per order: a reused reference is refused
     'narration' => 'Order ' . $orderId,
 ]);
 header('Location: ' . $session['checkout_url']);
 
 // Later: read it back rather than trusting the redirect.
-$status = $nuvion->fundingSessions->get($session['id'])['status'];   // settled, failed, expired, ...
+$status = $nuvion->fundingSessions->get($session['id'])['status'];   // awaiting_user, processing, pending_settlement, settled, failed, expired, cancelled
 
 // Every page of inflows.
 foreach ($nuvion->transfers->all(['type' => 'inflow']) as $inflow) {
     // ...
 }
 ```
+
+The customer comes back to `redirect_url` after paying, and also after pressing Cancel or a failed attempt, so the return page cannot assume the payment went through. Read the session with `fundingSessions->get` and act on its `status`: `settled` is paid, `processing` and `pending_settlement` are still on their way, and `awaiting_user`, `failed`, `expired` and `cancelled` are not paid.
 
 ### Sending money
 
