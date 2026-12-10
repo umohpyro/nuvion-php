@@ -152,6 +152,8 @@ These come from the [Nuvion docs](https://docs.nuvion.co) and from testing again
 | `nuvion-go` | Go | Not built yet |
 | `nuvion-rust` | Rust | Not built yet |
 
+Using Laravel? [`umohpyro/nuvion-laravel`](https://github.com/umohpyro/nuvion-laravel) builds open banking and bank transfer payments with verified webhooks on this SDK: `composer require umohpyro/nuvion-laravel`.
+
 Also: the [corridor tester](https://corridors.umoh.name.ng), which runs each rail in the sandbox and shows every request and response, and the [Nuvion documentation](https://docs.nuvion.co).
 
 ## Plan
