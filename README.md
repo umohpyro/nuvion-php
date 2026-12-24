@@ -1,6 +1,6 @@
 # Nuvion for PHP
 
-> **Status: 0.2.0, an early release.** It covers the same API as the Node and Python SDKs. Every call is unit tested, and all of them except the Interac funding session (create and update) have been run against the Nuvion sandbox. It is an **unofficial** project and is not endorsed by Nuvion.
+> **Status: 0.3.0, an early release.** It covers the same API as the Node and Python SDKs. Every call is unit tested, and all of them except the Interac funding session (create and update) have been run against the Nuvion sandbox. It is an **unofficial** project and is not endorsed by Nuvion. Also not yet run: getting and answering a request for information, and the document upload.
 
 PHP client for the Nuvion API. It covers the same API as the other Nuvion SDKs, with the conventions of PHP developers.
 
