@@ -18,7 +18,7 @@ final class Transfers extends Resource
 {
     /**
      * Sends money: `payment_type` picks the rail (`bank-transfer`, `momo-transfer`, `stablecoin-transfer`,
-     * `book-transfer`). Sent once and never retried. Prefer `send()`, which finds out what happened when the answer
+     * `book-transfer`, `wallet-transfer` for Zelle and Alipay). Sent once and never retried. Prefer `send()`, which finds out what happened when the answer
      * is lost.
      *
      * @param array<string, mixed> $params

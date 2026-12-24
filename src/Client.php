@@ -18,10 +18,12 @@ use Nuvion\Resource\AccountDetails;
 use Nuvion\Resource\Accounts;
 use Nuvion\Resource\BankCodes;
 use Nuvion\Resource\Counterparties;
+use Nuvion\Resource\Documents;
 use Nuvion\Resource\Entities;
 use Nuvion\Resource\FxQuotes;
 use Nuvion\Resource\FundingSessions;
 use Nuvion\Resource\PaymentDetails;
+use Nuvion\Resource\Rfis;
 use Nuvion\Resource\Transfers;
 use Nuvion\Resource\Webhooks;
 use Nuvion\Transport\StreamTransport;
@@ -47,6 +49,8 @@ final class Client
     public readonly FxQuotes $fxQuotes;
     public readonly Entities $entities;
     public readonly BankCodes $bankCodes;
+    public readonly Rfis $rfis;
+    public readonly Documents $documents;
 
     /**
      * Keys are held outside the object, so var_dump, var_export, print_r and (array) casts of a client never show one.
@@ -114,6 +118,8 @@ final class Client
         $this->fxQuotes = new FxQuotes($this);
         $this->entities = new Entities($this);
         $this->bankCodes = new BankCodes($this);
+        $this->rfis = new Rfis($this);
+        $this->documents = new Documents($this);
     }
 
     /**
