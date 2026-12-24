@@ -78,4 +78,26 @@ final class Entities extends Resource
     {
         return $this->client->request('PATCH', '/business-entities/' . self::id($id), [], $params);
     }
+
+    /**
+     * What is still missing before an entity can be submitted for review.
+     *
+     * @return array<string, mixed>
+     */
+    public function onboardingProgress(string $id): array
+    {
+        self::id($id);
+        return $this->client->request('GET', '/onboarding-progress', ['entity_id' => $id]);
+    }
+
+    /**
+     * Sends an `incomplete` entity for KYC or KYB review.
+     *
+     * @return array<string, mixed>
+     */
+    public function submitForReview(string $id): array
+    {
+        self::id($id);
+        return $this->client->request('POST', '/onboarding-submissions', [], ['entity_id' => $id]);
+    }
 }

@@ -81,4 +81,15 @@ final class Webhooks extends Resource
     {
         return $this->iterate('/webhook-logs', $query);
     }
+
+    /**
+     * One test delivery to an endpoint. The answer is the delivery log.
+     *
+     * @param array<string, mixed> $params
+     * @return array<string, mixed>
+     */
+    public function test(array $params): array
+    {
+        return $this->client->request('POST', '/webhook-tests', [], $params);
+    }
 }

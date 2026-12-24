@@ -34,10 +34,10 @@ abstract class Resource
     {
         while (true) {
             $page = $this->client->request('GET', $path, $query);
-            foreach ($page['data'] ?? [] as $record) {
+            foreach ($page['data'] ?? $page['cards'] ?? $page['payments'] ?? [] as $record) {
                 yield $record;
             }
-            $pagination = $page['meta']['pagination'] ?? [];
+            $pagination = $page['meta']['pagination'] ?? $page['pagination'] ?? [];
             $next = $pagination['next_cursor'] ?? null;
             // has_next is the authoritative signal; a non-null cursor alone is not.
             if (empty($pagination['has_next']) || !is_string($next) || $next === '') {

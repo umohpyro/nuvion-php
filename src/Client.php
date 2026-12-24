@@ -17,6 +17,9 @@ use Nuvion\Exception\NuvionException;
 use Nuvion\Resource\AccountDetails;
 use Nuvion\Resource\Accounts;
 use Nuvion\Resource\BankCodes;
+use Nuvion\Resource\BusinessCategories;
+use Nuvion\Resource\CardFundingAccount;
+use Nuvion\Resource\Cards;
 use Nuvion\Resource\Counterparties;
 use Nuvion\Resource\Documents;
 use Nuvion\Resource\Entities;
@@ -31,7 +34,7 @@ use Nuvion\Transport\Transport;
 
 final class Client
 {
-    public const VERSION = '0.3.0';
+    public const VERSION = '0.4.0';
 
     /** Both environments issue keys that start with `nv_live_`, so the key cannot say which one it is for. */
     public const HOSTS = [
@@ -51,6 +54,9 @@ final class Client
     public readonly BankCodes $bankCodes;
     public readonly Rfis $rfis;
     public readonly Documents $documents;
+    public readonly Cards $cards;
+    public readonly CardFundingAccount $cardFundingAccount;
+    public readonly BusinessCategories $businessCategories;
 
     /**
      * Keys are held outside the object, so var_dump, var_export, print_r and (array) casts of a client never show one.
@@ -120,6 +126,9 @@ final class Client
         $this->bankCodes = new BankCodes($this);
         $this->rfis = new Rfis($this);
         $this->documents = new Documents($this);
+        $this->cards = new Cards($this);
+        $this->cardFundingAccount = new CardFundingAccount($this);
+        $this->businessCategories = new BusinessCategories($this);
     }
 
     /**
