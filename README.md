@@ -61,7 +61,7 @@ try {
         'payment_detail_id' => $paymentDetailId,
         'amount' => 100,                     // 1.00 GBP
         'currency' => 'GBP',
-        'payment_type' => 'book-transfer',   // or bank-transfer, momo-transfer, stablecoin-transfer
+        'payment_type' => 'book-transfer',   // or bank-transfer, momo-transfer, stablecoin-transfer, wallet-transfer
         'narration' => 'Payout ' . $payoutId,
         'unique_reference' => $reference,
     ]);
@@ -110,6 +110,8 @@ $record = $nuvion->retrieveEventRecord($event);   // the transfer, funding sessi
 | Funding sessions | `create`, `get`, `list`, `all`, `update` (Interac; not yet exercised in the sandbox) |
 | Entities | `get`, `list`, `all`, `createIndividual`, `updateIndividual`, `createBusiness`, `updateBusiness` |
 | Bank codes | `get` by country |
+| Requests for information (`rfis`) | `get` `list` `all` `respond` |
+| KYC documents (`documents`) | `upload` |
 | Webhook endpoints | `create`, `get`, `list`, `all`, `update`, `delete` (`entity_id` goes in its body), `logs`, `allLogs` |
 | Webhook events | `Webhook::constructEvent`, `Webhook::verify`, `$nuvion->retrieveEventRecord($event)` |
 

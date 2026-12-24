@@ -43,6 +43,10 @@ final class ResourcesTest extends TestCase
         yield 'entities create business' => [fn (Client $c) => $c->entities->createBusiness(['legal_name' => 'A']), 'POST', '/business-entities', ['legal_name' => 'A']];
         yield 'entities update business' => [fn (Client $c) => $c->entities->updateBusiness('ent_1', ['legal_name' => 'B']), 'PATCH', '/business-entities/ent_1', ['legal_name' => 'B']];
         yield 'bank codes' => [fn (Client $c) => $c->bankCodes->get('NG'), 'GET', '/bank-codes/NG', null];
+        yield 'rfis list' => [fn (Client $c) => $c->rfis->list(['status' => 'open']), 'GET', '/rfis?status=open', null];
+        yield 'rfis get' => [fn (Client $c) => $c->rfis->get('rfi_1'), 'GET', '/rfis/rfi_1', null];
+        yield 'rfis respond' => [fn (Client $c) => $c->rfis->respond('rfi_1', ['information' => 'x']), 'PATCH', '/rfis/rfi_1', ['information' => 'x']];
+        yield 'documents upload' => [fn (Client $c) => $c->documents->upload(['key' => 'identity']), 'POST', '/documents', ['key' => 'identity']];
         yield 'webhook logs' => [fn (Client $c) => $c->webhooks->logs(['event_id' => 'ev_1']), 'GET', '/webhook-logs?event_id=ev_1', null];
     }
 
