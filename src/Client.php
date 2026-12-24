@@ -31,7 +31,7 @@ use Nuvion\Transport\Transport;
 
 final class Client
 {
-    public const VERSION = '0.2.0';
+    public const VERSION = '0.3.0';
 
     /** Both environments issue keys that start with `nv_live_`, so the key cannot say which one it is for. */
     public const HOSTS = [
