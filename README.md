@@ -101,18 +101,21 @@ $record = $nuvion->retrieveEventRecord($event);   // the transfer, funding sessi
 
 | Area | Methods |
 |---|---|
-| Accounts | `create` (the result is under `account`), `get`, `list`, `all`, `update`, `statements` |
+| Accounts | `create` (the result is under `account`), `get`, `list`, `all`, `update`, `delete`, `statements` |
 | Account details | `create` (the result is under `account_details`), `get`, `list`, `all` |
-| Counterparties | `create`, `get`, `list`, `all`, `update` |
+| Counterparties | `create`, `get`, `list`, `all`, `update`, `deactivate`, `paymentDetails`, `allPaymentDetails` |
 | Payment details | `create`, `get`, `update` |
 | FX quotes | `create`, `get` |
 | Transfers | `send`, `create`, `get`, `list`, `all` |
 | Funding sessions | `create`, `get`, `list`, `all`, `update` (Interac; not yet exercised in the sandbox) |
-| Entities | `get`, `list`, `all`, `createIndividual`, `updateIndividual`, `createBusiness`, `updateBusiness` |
+| Entities | `get`, `list`, `all`, `createIndividual`, `updateIndividual`, `createBusiness`, `updateBusiness`, `onboardingProgress`, `submitForReview` |
 | Bank codes | `get` by country |
+| Business categories | `list` |
+| Cards | `createDisposable`, `createVirtual`, `creationFee`, `list`, `all`, `get`, `transactions`, `allTransactions`, `freeze`, `unfreeze`, `reassign`, `delete` |
+| Card funding account (beta, sandbox only) | `create`, `update` |
 | Requests for information (`rfis`) | `get` `list` `all` `respond` |
 | KYC documents (`documents`) | `upload` |
-| Webhook endpoints | `create`, `get`, `list`, `all`, `update`, `delete` (`entity_id` goes in its body), `logs`, `allLogs` |
+| Webhook endpoints | `create`, `get`, `list`, `all`, `update`, `delete` (`entity_id` goes in its body), `test`, `logs`, `allLogs` |
 | Webhook events | `Webhook::constructEvent`, `Webhook::verify`, `$nuvion->retrieveEventRecord($event)` |
 
 Creating a counterparty is not deduplicated by Nuvion, so it is sent once: after a failure with no answer, check the list before creating another.
@@ -127,7 +130,9 @@ Run the tests with `composer install` then `composer test`, and the static analy
 
 ## Not covered yet
 
-Cards, payment intents and refunds, capital, and business categories.
+Payment intents and refunds, and capital.
+
+Creating a card debits a fee and Nuvion does not deduplicate it, so it is sent once. The card lists answer `{ cards, pagination }` and `{ payments, pagination }`, not the usual `data` and `meta`. In the sandbox, the second page of the card list comes back empty, so `all` asks for 100 cards a page: beyond 100, filter by `account_id`. After a failure, list the account's cards before you try again.
 
 ## The rules every Nuvion SDK follows
 

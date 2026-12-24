@@ -52,4 +52,34 @@ final class Counterparties extends Resource
     {
         return $this->client->request('PATCH', '/counterparties/' . self::id($id), [], $params);
     }
+
+    /**
+     * Cannot be undone through the API. Nuvion still accepts transfers to an inactive counterparty, so check its
+     * `status` before you pay it.
+     *
+     * @param array<string, mixed> $params
+     * @return array<string, mixed>
+     */
+    public function deactivate(string $id, array $params = []): array
+    {
+        return $this->client->request('POST', '/counterparties/' . self::id($id) . '/deactivate', [], $params === [] ? null : $params);
+    }
+
+    /**
+     * @param array<string, mixed> $query
+     * @return array<string, mixed>
+     */
+    public function paymentDetails(string $id, array $query = []): array
+    {
+        return $this->client->request('GET', '/counterparties/' . self::id($id) . '/payment-details', $query);
+    }
+
+    /**
+     * @param array<string, mixed> $query
+     * @return \Generator<int, array<string, mixed>>
+     */
+    public function allPaymentDetails(string $id, array $query = []): \Generator
+    {
+        return $this->iterate('/counterparties/' . self::id($id) . '/payment-details', $query);
+    }
 }

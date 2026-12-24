@@ -42,6 +42,26 @@ final class ResourcesTest extends TestCase
         yield 'entities update individual' => [fn (Client $c) => $c->entities->updateIndividual('ent_1', ['first_name' => 'B']), 'PATCH', '/individual-entities/ent_1', ['first_name' => 'B']];
         yield 'entities create business' => [fn (Client $c) => $c->entities->createBusiness(['legal_name' => 'A']), 'POST', '/business-entities', ['legal_name' => 'A']];
         yield 'entities update business' => [fn (Client $c) => $c->entities->updateBusiness('ent_1', ['legal_name' => 'B']), 'PATCH', '/business-entities/ent_1', ['legal_name' => 'B']];
+        yield 'cards disposable' => [fn (Client $c) => $c->cards->createDisposable(['account_id' => 'a1']), 'POST', '/disposable-cards', ['account_id' => 'a1']];
+        yield 'cards virtual' => [fn (Client $c) => $c->cards->createVirtual(['account_id' => 'a1']), 'POST', '/virtual-cards', ['account_id' => 'a1']];
+        yield 'cards fee' => [fn (Client $c) => $c->cards->creationFee('a1', ['currency' => 'USD']), 'GET', '/card-creation-fee/a1?currency=USD', null];
+        yield 'cards list' => [fn (Client $c) => $c->cards->list(['account_id' => 'a1']), 'GET', '/cards?account_id=a1', null];
+        yield 'cards get' => [fn (Client $c) => $c->cards->get('c1', $e), 'GET', '/card-details/c1' . $q, null];
+        yield 'cards transactions' => [fn (Client $c) => $c->cards->transactions('c1'), 'GET', '/card-transactions/c1', null];
+        yield 'cards freeze' => [fn (Client $c) => $c->cards->freeze('c1'), 'PATCH', '/card-details/c1/freeze', null];
+        yield 'cards unfreeze' => [fn (Client $c) => $c->cards->unfreeze('c1', $e), 'PATCH', '/card-details/c1/unfreeze', $e];
+        yield 'cards reassign' => [fn (Client $c) => $c->cards->reassign('c1', ['account_id' => 'a2']), 'PATCH', '/cards/c1/account', ['account_id' => 'a2']];
+        yield 'cards delete' => [fn (Client $c) => $c->cards->delete('c1', $e), 'DELETE', '/card-details/c1', $e];
+        yield 'funding account create' => [fn (Client $c) => $c->cardFundingAccount->create(['name' => 'J']), 'POST', '/card-funding-account', ['name' => 'J']];
+        yield 'funding account update' => [fn (Client $c) => $c->cardFundingAccount->update('a1', ['name' => 'K']), 'PATCH', '/card-funding-account/a1', ['name' => 'K']];
+        yield 'accounts delete' => [fn (Client $c) => $c->accounts->delete('a1'), 'DELETE', '/accounts/a1', null];
+        yield 'accounts delete child' => [fn (Client $c) => $c->accounts->delete('a1', $e), 'DELETE', '/accounts/a1', $e];
+        yield 'counterparty deactivate' => [fn (Client $c) => $c->counterparties->deactivate('p1'), 'POST', '/counterparties/p1/deactivate', null];
+        yield 'counterparty payment details' => [fn (Client $c) => $c->counterparties->paymentDetails('p1', ['currency' => 'GBP']), 'GET', '/counterparties/p1/payment-details?currency=GBP', null];
+        yield 'onboarding progress' => [fn (Client $c) => $c->entities->onboardingProgress('e1'), 'GET', '/onboarding-progress?entity_id=e1', null];
+        yield 'submit for review' => [fn (Client $c) => $c->entities->submitForReview('e1'), 'POST', '/onboarding-submissions', ['entity_id' => 'e1']];
+        yield 'business categories' => [fn (Client $c) => $c->businessCategories->list(['search' => 'farm']), 'GET', '/business-categories?search=farm', null];
+        yield 'webhook test' => [fn (Client $c) => $c->webhooks->test(['entity_webhook_id' => 'w1']), 'POST', '/webhook-tests', ['entity_webhook_id' => 'w1']];
         yield 'bank codes' => [fn (Client $c) => $c->bankCodes->get('NG'), 'GET', '/bank-codes/NG', null];
         yield 'rfis list' => [fn (Client $c) => $c->rfis->list(['status' => 'open']), 'GET', '/rfis?status=open', null];
         yield 'rfis get' => [fn (Client $c) => $c->rfis->get('rfi_1'), 'GET', '/rfis/rfi_1', null];
@@ -106,5 +126,21 @@ final class ResourcesTest extends TestCase
             }
         }
         $this->assertSame([], $this->t->sent);
+    }
+
+    public function testAllWalksTheCardLists(): void
+    {
+        foreach (['cards' => fn (Client $c) => $c->cards->all(), 'payments' => fn (Client $c) => $c->cards->allTransactions('c1')] as $key => $all) {
+            $this->t = new FakeTransport([
+                FakeTransport::json(200, ['data' => [$key => [['id' => 'a']], 'pagination' => ['has_next' => true, 'next_cursor' => 'n2']]]),
+                FakeTransport::json(200, ['data' => [$key => [['id' => 'b']], 'pagination' => ['has_next' => false]]]),
+            ]);
+            $c = new Client(['api_key' => 'nv_live_sk_test', 'environment' => 'sandbox', 'transport' => $this->t]);
+            $this->assertSame(['a', 'b'], array_column(iterator_to_array($all($c), false), 'id'), $key);
+            $this->assertStringEndsWith('cursor=n2', $this->t->sent[1]['url']);
+            if ($key === 'cards') {
+                $this->assertStringContainsString('limit=100', $this->t->sent[0]['url']);
+            }
+        }
     }
 }

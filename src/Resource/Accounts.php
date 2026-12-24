@@ -66,4 +66,16 @@ final class Accounts extends Resource
     {
         return $this->client->request('GET', '/accounts/' . self::id($id) . '/statements', $query);
     }
+
+    /**
+     * The balance must be zero first; Nuvion answers 500 otherwise. Cards on the account stay active.
+     * `entity_id` goes in the body: Nuvion ignores it in the query on a DELETE.
+     *
+     * @param array<string, mixed> $params
+     * @return array<string, mixed>
+     */
+    public function delete(string $id, array $params = []): array
+    {
+        return $this->client->request('DELETE', '/accounts/' . self::id($id), [], $params === [] ? null : $params);
+    }
 }
