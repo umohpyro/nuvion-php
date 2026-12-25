@@ -156,7 +156,7 @@ These come from the [Nuvion docs](https://docs.nuvion.co) and from testing again
 |---|---|---|
 | [`nuvion-node`](https://github.com/umohpyro/nuvion-node) | TypeScript and JavaScript (Node.js) | [`@umohpyro/nuvion`](https://www.npmjs.com/package/@umohpyro/nuvion) on npm: `npm install @umohpyro/nuvion` |
 | [`nuvion-python`](https://github.com/umohpyro/nuvion-python) | Python (sync and async) | [`umohpyro-nuvion`](https://pypi.org/project/umohpyro-nuvion/) on PyPI: `pip install umohpyro-nuvion` |
-| `nuvion-go` | Go | Not built yet |
+| [`nuvion-go`](https://github.com/umohpyro/nuvion-go) | Go | [`nuvion-go`](https://pkg.go.dev/github.com/umohpyro/nuvion-go): `go get github.com/umohpyro/nuvion-go`, with a [live example](https://nuvion-go.umoh.name.ng) |
 | `nuvion-rust` | Rust | Not built yet |
 
 Using Laravel? [`umohpyro/nuvion-laravel`](https://github.com/umohpyro/nuvion-laravel) builds open banking and bank transfer payments with verified webhooks on this SDK: `composer require umohpyro/nuvion-laravel`.
